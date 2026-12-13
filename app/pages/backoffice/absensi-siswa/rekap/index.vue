@@ -96,7 +96,7 @@
       <div v-if="showGuruKelasTab && activeTab === 'guru-kelas'" class="p-4 sm:p-6 md:p-8">
         <!-- Filter Section -->
         <div class="mb-6 pb-6 border-b border-gray-200">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <!-- Tahun Pelajaran -->
             <div>
               <label class="block text-sm font-semibold text-gray-900 mb-2">
@@ -119,46 +119,48 @@
               <label class="block text-sm font-semibold text-gray-900 mb-2">
                 Rombel <span class="text-red-600">*</span>
               </label>
-              <div class="flex gap-2">
-                <select
-                  v-model.number="filterKelas.rombel_id"
-                  @change="loadRekapKelas"
-                  class="flex-1 px-3 py-2 border-2 border-gray-200 rounded-lg focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-100 transition-all text-sm"
-                >
-                  <option :value="0" disabled>Pilih Rombel</option>
-                  <option v-for="rombel in activeRombelList" :key="rombel.id" :value="rombel.id">
-                    {{ rombel.name }}
-                  </option>
-                </select>
-                <button
-                  @click="openSyncModal(false)"
-                  :disabled="!filterKelas.tahun_pelajaran_id || !filterKelas.rombel_id"
-                  class="px-3 py-[9px] bg-gradient-to-r from-blue-600 to-blue-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap text-xs"
-                  title="Synchronize Data"
-                >
-                  <i class="fa-solid fa-sync text-xs"></i>
-                  <span>Sync Data</span>
-                </button>
-                <button
-                  @click="downloadExcel(false)"
-                  :disabled="!filterKelas.tahun_pelajaran_id || !filterKelas.rombel_id || isDownloading"
-                  class="px-3 py-[9px] bg-gradient-to-r from-green-600 to-green-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap text-xs"
-                  title="Download Excel"
-                >
-                  <i class="fa-solid fa-download text-xs"></i>
-                  <span>{{ isDownloading ? 'Downloading...' : 'Download Excel' }}</span>
-                </button>
-                <button
-                  @click="downloadPdf(false)"
-                  :disabled="!filterKelas.tahun_pelajaran_id || !filterKelas.rombel_id || isDownloading"
-                  class="px-3 py-[9px] bg-gradient-to-r from-red-600 to-red-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap text-xs"
-                  title="Download PDF"
-                >
-                  <i class="fa-solid fa-file-pdf text-xs"></i>
-                  <span>{{ isDownloading ? 'Downloading...' : 'Download PDF' }}</span>
-                </button>
-              </div>
+              <select
+                v-model.number="filterKelas.rombel_id"
+                @change="loadRekapKelas"
+                class="w-full px-3 py-2 border-2 border-gray-200 rounded-lg focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-100 transition-all text-sm"
+              >
+                <option :value="0" disabled>Pilih Rombel</option>
+                <option v-for="rombel in activeRombelList" :key="rombel.id" :value="rombel.id">
+                  {{ rombel.name }}
+                </option>
+              </select>
             </div>
+          </div>
+
+          <!-- Action Buttons Row -->
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button
+              @click="openSyncModal(false)"
+              :disabled="!filterKelas.tahun_pelajaran_id || !filterKelas.rombel_id"
+              class="px-3 py-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 text-xs sm:text-sm"
+              title="Synchronize Data"
+            >
+              <i class="fa-solid fa-sync text-xs"></i>
+              <span>Sync Data</span>
+            </button>
+            <button
+              @click="downloadExcel(false)"
+              :disabled="!filterKelas.tahun_pelajaran_id || !filterKelas.rombel_id || isDownloading"
+              class="px-3 py-2 bg-gradient-to-r from-green-600 to-green-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 text-xs sm:text-sm"
+              title="Download Excel"
+            >
+              <i class="fa-solid fa-download text-xs"></i>
+              <span>{{ isDownloading ? 'Downloading...' : 'Download Excel' }}</span>
+            </button>
+            <button
+              @click="downloadPdf(false)"
+              :disabled="!filterKelas.tahun_pelajaran_id || !filterKelas.rombel_id || isDownloading"
+              class="px-3 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 text-xs sm:text-sm"
+              title="Download PDF"
+            >
+              <i class="fa-solid fa-file-pdf text-xs"></i>
+              <span>{{ isDownloading ? 'Downloading...' : 'Download PDF' }}</span>
+            </button>
           </div>
         </div>
 
@@ -219,19 +221,47 @@
                 <td class="px-2 py-2 text-center border border-gray-200">{{ Number(index) + 1 }}</td>
                 <td class="px-2 py-2 border border-gray-200">{{ siswa.nama }}</td>
                 <td class="px-2 py-2 text-center border border-gray-200">{{ siswa.jenis_kelamin }}</td>
-                <td 
-                  v-for="day in daysInMonth" 
-                  :key="day" 
-                  :class="[
-                    'px-2 py-2 text-center border font-semibold', 
-                    getStatusForDate(siswa, day).color,
-                    (getStatusForDate(siswa, day).hasData || getStatusForDate(siswa, day).hasAnyRecords) ? 'border-gray-200 cursor-pointer hover:border-gray-900 hover:border-2 transition-all' : 'border-gray-200'
-                  ]" 
-                  style="min-width: 40px;"
-                  @click="handleCellClick(siswa, getStatusForDate(siswa, day), day)"
-                >
-                  {{ getStatusForDate(siswa, day).text }}
-                </td>
+                <template v-for="day in daysInMonth" :key="day">
+                  <td 
+                    v-if="!isHolidayDate(day) && index === 0"
+                    :class="[
+                      'px-2 py-2 text-center border font-semibold', 
+                      getStatusForDate(siswa, day).color,
+                      (getStatusForDate(siswa, day).hasData || getStatusForDate(siswa, day).hasAnyRecords) ? 'border-gray-200 cursor-pointer hover:border-gray-900 hover:border-2 transition-all' : 'border-gray-200'
+                    ]" 
+                    style="min-width: 40px;"
+                    :title="getStatusForDate(siswa, day).title || ''"
+                    @click="handleCellClick(siswa, getStatusForDate(siswa, day), day)"
+                  >
+                    {{ getStatusForDate(siswa, day).text }}
+                  </td>
+                  <td 
+                    v-else-if="!isHolidayDate(day)"
+                    :class="[
+                      'px-2 py-2 text-center border font-semibold', 
+                      getStatusForDate(siswa, day).color,
+                      (getStatusForDate(siswa, day).hasData || getStatusForDate(siswa, day).hasAnyRecords) ? 'border-gray-200 cursor-pointer hover:border-gray-900 hover:border-2 transition-all' : 'border-gray-200'
+                    ]" 
+                    style="min-width: 40px;"
+                    :title="getStatusForDate(siswa, day).title || ''"
+                    @click="handleCellClick(siswa, getStatusForDate(siswa, day), day)"
+                  >
+                    {{ getStatusForDate(siswa, day).text }}
+                  </td>
+                  <td 
+                    v-else-if="index === 0"
+                    :rowspan="rekapDataKelas.data_siswa.length"
+                    :class="[
+                      'px-2 py-2 text-center font-semibold border border-gray-200',
+                      getHolidayInfo(day).color
+                    ]" 
+                    style="min-width: 40px;"
+                  >
+                    <div style="writing-mode: vertical-rl; transform: rotate(180deg); font-style: italic;">
+                      {{ getHolidayInfo(day).text }}
+                    </div>
+                  </td>
+                </template>
                 <td class="px-2 py-2 text-center border border-gray-200 font-semibold" style="min-width: 40px;">{{ siswa.total_sakit }}</td>
                 <td class="px-2 py-2 text-center border border-gray-200 font-semibold" style="min-width: 40px;">{{ siswa.total_izin }}</td>
                 <td class="px-2 py-2 text-center border border-gray-200 font-semibold" style="min-width: 40px;">{{ siswa.total_alpa }}</td>
@@ -346,11 +376,11 @@
           </div>
 
           <!-- Action Buttons Row -->
-          <div class="mt-4 flex gap-2">
+          <div class="mt-4 flex flex-wrap gap-2">
             <button
               @click="openSyncModal(true)"
               :disabled="!filterMapel.tahun_pelajaran_id || !filterMapel.rombel_id || !filterMapel.bidang_studi_id"
-              class="px-3 py-[9px] bg-gradient-to-r from-blue-600 to-blue-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap text-xs"
+              class="px-3 py-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 text-xs sm:text-sm"
               title="Synchronize Data"
             >
               <i class="fa-solid fa-sync text-xs"></i>
@@ -359,7 +389,7 @@
             <button
               @click="downloadExcel(true)"
               :disabled="!filterMapel.tahun_pelajaran_id || !filterMapel.rombel_id || !filterMapel.bidang_studi_id || isDownloading"
-              class="px-3 py-[9px] bg-gradient-to-r from-green-600 to-green-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap text-xs"
+              class="px-3 py-2 bg-gradient-to-r from-green-600 to-green-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 text-xs sm:text-sm"
               title="Download Excel"
             >
               <i class="fa-solid fa-download text-xs"></i>
@@ -368,7 +398,7 @@
             <button
               @click="downloadPdf(true)"
               :disabled="!filterMapel.tahun_pelajaran_id || !filterMapel.rombel_id || !filterMapel.bidang_studi_id || isDownloading"
-              class="px-3 py-[9px] bg-gradient-to-r from-red-600 to-red-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap text-xs"
+              class="px-3 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:shadow-lg text-white font-medium rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 text-xs sm:text-sm"
               title="Download PDF"
             >
               <i class="fa-solid fa-file-pdf text-xs"></i>
@@ -452,19 +482,45 @@
                 <td class="px-2 py-2 text-center border border-gray-200">{{ Number(index) + 1 }}</td>
                 <td class="px-2 py-2 border border-gray-200">{{ siswa.nama }}</td>
                 <td class="px-2 py-2 text-center border border-gray-200">{{ siswa.jenis_kelamin }}</td>
-                <td 
-                  v-for="(dateInfo, idx) in getDateListMapel" 
-                  :key="idx" 
-                  :class="[
-                    'px-2 py-2 text-center border font-semibold', 
-                    getStatusForDateMapel(siswa, dateInfo.date).color,
-                    (getStatusForDateMapel(siswa, dateInfo.date).hasData || getStatusForDateMapel(siswa, dateInfo.date).hasAnyRecords) ? 'border-gray-200 cursor-pointer hover:border-gray-900 hover:border-2 transition-all' : 'border-gray-200'
-                  ]" 
-                  style="min-width: 40px;"
-                  @click="handleCellClickMapel(siswa, getStatusForDateMapel(siswa, dateInfo.date), dateInfo, rekapDataMapel.bidang_studi_nama)"
-                >
-                  {{ getStatusForDateMapel(siswa, dateInfo.date).text }}
-                </td>
+                <template v-for="(dateInfo, idx) in getDateListMapel" :key="idx">
+                  <td 
+                    v-if="!isHolidayDateMapel(dateInfo.date) && index === 0"
+                    :class="[
+                      'px-2 py-2 text-center border font-semibold', 
+                      getStatusForDateMapel(siswa, dateInfo.date).color,
+                      (getStatusForDateMapel(siswa, dateInfo.date).hasData || getStatusForDateMapel(siswa, dateInfo.date).hasAnyRecords) ? 'border-gray-200 cursor-pointer hover:border-gray-900 hover:border-2 transition-all' : 'border-gray-200'
+                    ]" 
+                    style="min-width: 40px;"
+                    @click="handleCellClickMapel(siswa, getStatusForDateMapel(siswa, dateInfo.date), dateInfo, rekapDataMapel.bidang_studi_nama)"
+                  >
+                    {{ getStatusForDateMapel(siswa, dateInfo.date).text }}
+                  </td>
+                  <td 
+                    v-else-if="!isHolidayDateMapel(dateInfo.date)"
+                    :class="[
+                      'px-2 py-2 text-center border font-semibold', 
+                      getStatusForDateMapel(siswa, dateInfo.date).color,
+                      (getStatusForDateMapel(siswa, dateInfo.date).hasData || getStatusForDateMapel(siswa, dateInfo.date).hasAnyRecords) ? 'border-gray-200 cursor-pointer hover:border-gray-900 hover:border-2 transition-all' : 'border-gray-200'
+                    ]" 
+                    style="min-width: 40px;"
+                    @click="handleCellClickMapel(siswa, getStatusForDateMapel(siswa, dateInfo.date), dateInfo, rekapDataMapel.bidang_studi_nama)"
+                  >
+                    {{ getStatusForDateMapel(siswa, dateInfo.date).text }}
+                  </td>
+                  <td 
+                    v-else-if="index === 0"
+                    :rowspan="rekapDataMapel.data_siswa.length"
+                    :class="[
+                      'px-2 py-2 text-center font-semibold border border-gray-200',
+                      getHolidayInfoMapel(dateInfo.date).color
+                    ]" 
+                    style="min-width: 40px;"
+                  >
+                    <div style="writing-mode: vertical-rl; transform: rotate(180deg); font-style: italic;">
+                      {{ getHolidayInfoMapel(dateInfo.date).text }}
+                    </div>
+                  </td>
+                </template>
                 <td class="px-2 py-2 text-center border border-gray-200 font-semibold" style="min-width: 40px;">{{ siswa.total_sakit }}</td>
                 <td class="px-2 py-2 text-center border border-gray-200 font-semibold" style="min-width: 40px;">{{ siswa.total_izin }}</td>
                 <td class="px-2 py-2 text-center border border-gray-200 font-semibold" style="min-width: 40px;">{{ siswa.total_alpa }}</td>
@@ -600,6 +656,10 @@ const pesertaDidikRombelMapping = ref<Map<number, number>>(new Map())
 
 // Store pemetaan rombel data for student list
 const pemetaanRombelData = ref<any[]>([])
+
+// Holiday data from API
+const holidaysData = ref<Record<string, string>>({})
+const isLoadingHolidays = ref(false)
 
 // Get current date
 const today = new Date()
@@ -872,6 +932,332 @@ const getDateListMapel = computed(() => {
   return flatList
 })
 
+// Load holidays from api.co.id
+const loadHolidays = async (year: number) => {
+  // Check if already loaded for this year
+  const yearKey = `${year}`
+  const hasDataForYear = Object.keys(holidaysData.value).some(key => key.startsWith(yearKey))
+  
+  if (hasDataForYear) {
+    console.log(`⚠️  Skipping load for ${year} - already has ${Object.keys(holidaysData.value).filter(k => k.startsWith(yearKey)).length} entries in cache`)
+    return // Already loaded
+  }
+  
+  console.log(`🚀 Loading holidays for year ${year}...`)
+  isLoadingHolidays.value = true
+  
+  try {
+    // Using api.co.id Indonesian Holidays API via server proxy to bypass CORS
+    // This includes Public Holidays, Joint Holidays (Cuti Bersama), and National Holidays
+    const response = await fetch(`/api/holidays?year=${year}`)
+    
+    const result = await response.json()
+    
+    console.log(`🔍 API Response for year ${year}:`, {
+      success: result.is_success,
+      totalItems: result.paging?.total_item,
+      dataLength: result.data?.length
+    })
+    
+    if (result.is_success && result.data && Array.isArray(result.data)) {
+      // Count by type before filtering
+      const typeCount: Record<string, number> = {}
+      result.data.forEach((item: any) => {
+        typeCount[item.type] = (typeCount[item.type] || 0) + 1
+      })
+      console.log(`📊 Holiday types in API response:`, typeCount)
+      
+      // Filter only Public Holiday, Joint Holiday, and National Holiday
+      const relevantHolidays = result.data.filter((item: any) => 
+        item.type === 'Public Holiday' || 
+        item.type === 'Joint Holiday' || 
+        item.type === 'National Holiday'
+      )
+      
+      console.log(`✂️  Filtered ${relevantHolidays.length} relevant holidays (Public + Joint + National)`)
+      
+      // Transform API response to our format and translate to Indonesian
+      relevantHolidays.forEach((holiday: any) => {
+        if (holiday.date && holiday.name) {
+          const translatedName = translateHolidayName(holiday.name)
+          holidaysData.value[holiday.date] = translatedName
+          
+          // Debug log for December holidays
+          if (holiday.date.includes('-12-')) {
+            console.log(`📆 December holiday loaded: ${holiday.date} = ${holiday.name} → ${translatedName}`)
+          }
+        }
+      })
+      
+      const loadedCount = Object.keys(holidaysData.value).filter(k => k.startsWith(yearKey)).length
+      const cutiBersamaCount = result.data.filter((item: any) => 
+        item.type === 'Joint Holiday' && item.date.startsWith(yearKey)
+      ).length
+      
+      console.log(`✅ Loaded ${loadedCount} holidays for ${year} from api.co.id (including ${cutiBersamaCount} joint holidays)`)
+      console.log('📅 Sample holidays:', Object.entries(holidaysData.value)
+        .filter(([k]) => k.startsWith(yearKey))
+        .slice(0, 10)
+        .map(([date, name]) => `${date}: ${name}`)
+      )
+      
+      // List all joint holidays explicitly
+      const jointHolidays = result.data.filter((item: any) => item.type === 'Joint Holiday')
+      console.log(`🎉 All Joint Holidays for ${year}:`, jointHolidays.map((h: any) => `${h.date}: ${h.name}`))
+      
+      // Log all December holidays explicitly for debugging
+      const decemberHolidays = Object.entries(holidaysData.value).filter(([k]) => k.startsWith(`${year}-12`))
+      console.log(`🎄 All December ${year} holidays in memory:`, decemberHolidays)
+    }
+  } catch (error) {
+    console.error(`Error loading holidays from api.co.id for year ${year}:`, error)
+    // Fallback: use static data for critical holidays if API fails
+    addFallbackHolidays(year)
+  } finally {
+    isLoadingHolidays.value = false
+  }
+}
+
+// Fallback holidays in case API fails
+const addFallbackHolidays = (year: number) => {
+  const fallback: Record<string, string> = {
+    [`${year}-01-01`]: 'Tahun Baru Masehi',
+    [`${year}-08-17`]: 'Hari Kemerdekaan RI',
+    [`${year}-12-25`]: 'Hari Raya Natal',
+  }
+  
+  Object.assign(holidaysData.value, fallback)
+}
+
+// Translate holiday names from English to Indonesian
+const translateHolidayName = (englishName: string): string => {
+  const translations: Record<string, string> = {
+    // Public Holidays
+    "New Year's Day": "Tahun Baru Masehi",
+    "Chinese New Year": "Tahun Baru Imlek",
+    "Bali's Day of Silence and Hindu New Year (Nyepi)": "Hari Raya Nyepi",
+    "Day of Silence (Nyepi)": "Hari Raya Nyepi",
+    "Nyepi": "Hari Raya Nyepi",
+    "Good Friday": "Wafat Isa Al Masih",
+    "Eid al-Fitr": "Hari Raya Idul Fitri",
+    "Idul Fitri": "Hari Raya Idul Fitri",
+    "Ascension Day": "Kenaikan Isa Al Masih",
+    "Ascension Day of Jesus Christ": "Kenaikan Isa Al Masih",
+    "Labor Day": "Hari Buruh Internasional",
+    "International Labor Day": "Hari Buruh Internasional",
+    "Vesak Day": "Hari Raya Waisak",
+    "Waisak Day": "Hari Raya Waisak",
+    "Pancasila Day": "Hari Lahirnya Pancasila",
+    "Eid al-Adha": "Hari Raya Idul Adha",
+    "Idul Adha": "Hari Raya Idul Adha",
+    "Islamic New Year": "Tahun Baru Islam",
+    "Muharram": "Tahun Baru Islam",
+    "Muharram / Islamic New Year": "Tahun Baru Islam",
+    "Independence Day": "Hari Proklamasi Kemerdekaan RI",
+    "Indonesian Independence Day": "Hari Proklamasi Kemerdekaan RI",
+    "Prophet Muhammad's Birthday": "Maulid Nabi Muhammad SAW",
+    "Mawlid": "Maulid Nabi Muhammad SAW",
+    "Christmas Day": "Hari Raya Natal",
+    "Christmas": "Hari Raya Natal",
+    
+    // Joint Holidays (Cuti Bersama)
+    "Chinese New Year Joint Holiday": "Cuti Bersama Tahun Baru Imlek",
+    "Joint Holiday for Bali's Day of Silence and Hindu New Year (Nyepi)": "Cuti Bersama Hari Raya Nyepi",
+    "Idul Fitri Joint Holiday": "Cuti Bersama Idul Fitri",
+    "Joint Holiday after Ascension Day": "Cuti Bersama Kenaikan Isa Al Masih",
+    "Joint Holiday for Ascension Day of Jesus Christ": "Cuti Bersama Kenaikan Isa Al Masih",
+    "Joint Holiday for Waisak Day": "Cuti Bersama Hari Raya Waisak",
+    "Joint Holiday for Idul Adha": "Cuti Bersama Idul Adha",
+    "Christmas Eve Joint Holiday": "Cuti Bersama Natal",
+    "Boxing Day": "Cuti Bersama Natal",
+    
+    // Other variations
+    "Isra and Mi'raj": "Isra Mi'raj Nabi Muhammad SAW",
+    "Ascension of the Prophet": "Isra Mi'raj Nabi Muhammad SAW",
+  }
+  
+  // Try exact match first
+  if (translations[englishName]) {
+    return translations[englishName]
+  }
+  
+  // Try partial match for common patterns (case insensitive)
+  const lowerName = englishName.toLowerCase()
+  
+  // Ascension Day patterns
+  if (lowerName.includes('ascension') && lowerName.includes('jesus')) {
+    if (lowerName.includes('joint holiday')) {
+      return 'Cuti Bersama Kenaikan Isa Al Masih'
+    }
+    return 'Kenaikan Isa Al Masih'
+  }
+  
+  // Idul Fitri patterns
+  if (lowerName.includes('idul fitri') || lowerName.includes('eid al-fitr') || lowerName.includes('eid ul-fitr')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Idul Fitri'
+    }
+    return 'Hari Raya Idul Fitri'
+  }
+  
+  // Idul Adha patterns
+  if (lowerName.includes('idul adha') || lowerName.includes('eid al-adha') || lowerName.includes('eid ul-adha')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Idul Adha'
+    }
+    return 'Hari Raya Idul Adha'
+  }
+  
+  // Christmas patterns
+  if (lowerName.includes('christmas') || lowerName.includes('natal')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('eve') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Natal'
+    }
+    return 'Hari Raya Natal'
+  }
+  
+  // Nyepi patterns
+  if (lowerName.includes('nyepi') || lowerName.includes('silence')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Hari Raya Nyepi'
+    }
+    return 'Hari Raya Nyepi'
+  }
+  
+  // Waisak patterns
+  if (lowerName.includes('waisak') || lowerName.includes('vesak') || lowerName.includes('buddha')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Hari Raya Waisak'
+    }
+    return 'Hari Raya Waisak'
+  }
+  
+  // Chinese New Year patterns
+  if (lowerName.includes('chinese new year') || lowerName.includes('imlek')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Tahun Baru Imlek'
+    }
+    return 'Tahun Baru Imlek'
+  }
+  
+  // Independence Day patterns
+  if (lowerName.includes('independence') || lowerName.includes('kemerdekaan')) {
+    return 'Hari Proklamasi Kemerdekaan RI'
+  }
+  
+  // Islamic New Year patterns
+  if (lowerName.includes('islamic new year') || lowerName.includes('muharram') || lowerName.includes('hijriyah')) {
+    return 'Tahun Baru Islam'
+  }
+  
+  // Maulid patterns
+  if (lowerName.includes('prophet') || lowerName.includes('mawlid') || lowerName.includes('maulid')) {
+    return 'Maulid Nabi Muhammad SAW'
+  }
+  
+  // Isra Mi'raj patterns
+  if (lowerName.includes('isra') || lowerName.includes("mi'raj") || lowerName.includes('miraj')) {
+    return 'Isra Mi\'raj Nabi Muhammad SAW'
+  }
+  
+  // Pancasila patterns
+  if (lowerName.includes('pancasila')) {
+    return 'Hari Lahirnya Pancasila'
+  }
+  
+  // Labor Day patterns
+  if (lowerName.includes('labor') || lowerName.includes('buruh')) {
+    return 'Hari Buruh Internasional'
+  }
+  
+  // Good Friday patterns
+  if (lowerName.includes('good friday') || lowerName.includes('wafat')) {
+    return 'Wafat Isa Al Masih'
+  }
+  
+  // If no translation found, log it and return original name
+  console.warn(`⚠️  No translation found for: "${englishName}"`)
+  return englishName
+}
+
+// Get national holiday from loaded data
+const getNationalHoliday = (dateStr: string): string | null => {
+  const holiday = holidaysData.value[dateStr] || null
+  
+  // Debug log for December dates
+  if (dateStr.includes('-12-')) {
+    console.log(`🔍 Checking ${dateStr}: ${holiday || 'NOT FOUND'}`)
+  }
+  
+  return holiday
+}
+
+// Check if a date is a holiday (Sabtu, Minggu, or National Holiday) - for Guru Kelas
+const isHolidayDate = (day: number): boolean => {
+  const dateStr = `${filterKelas.value.tahun}-${String(filterKelas.value.bulan).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+  const dateObj = new Date(filterKelas.value.tahun, filterKelas.value.bulan - 1, day)
+  const dayOfWeek = dateObj.getDay() // 0 = Sunday, 6 = Saturday
+  const nationalHoliday = getNationalHoliday(dateStr)
+  
+  return dayOfWeek === 0 || dayOfWeek === 6 || nationalHoliday !== null
+}
+
+// Get holiday info (text and color) - for Guru Kelas
+const getHolidayInfo = (day: number): { text: string, color: string } => {
+  const dateStr = `${filterKelas.value.tahun}-${String(filterKelas.value.bulan).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+  const dateObj = new Date(filterKelas.value.tahun, filterKelas.value.bulan - 1, day)
+  const dayOfWeek = dateObj.getDay()
+  const nationalHoliday = getNationalHoliday(dateStr)
+  
+  if (dayOfWeek === 0) {
+    return { text: 'Minggu', color: 'bg-red-300 text-black' }
+  }
+  
+  if (dayOfWeek === 6) {
+    return { text: 'Sabtu', color: 'bg-red-300 text-black' }
+  }
+  
+  if (nationalHoliday) {
+    return { text: nationalHoliday, color: 'bg-gray-400 text-black' }
+  }
+  
+  return { text: '-', color: '' }
+}
+
+// Check if a date is a holiday (Sabtu, Minggu, or National Holiday) - for Guru Mapel
+const isHolidayDateMapel = (dateStr: string | null): boolean => {
+  if (!dateStr) return false
+  
+  const dateObj = new Date(dateStr)
+  const dayOfWeek = dateObj.getDay() // 0 = Sunday, 6 = Saturday
+  const nationalHoliday = getNationalHoliday(dateStr)
+  
+  return dayOfWeek === 0 || dayOfWeek === 6 || nationalHoliday !== null
+}
+
+// Get holiday info (text and color) - for Guru Mapel
+const getHolidayInfoMapel = (dateStr: string | null): { text: string, color: string } => {
+  if (!dateStr) return { text: '-', color: '' }
+  
+  const dateObj = new Date(dateStr)
+  const dayOfWeek = dateObj.getDay()
+  const nationalHoliday = getNationalHoliday(dateStr)
+  
+  if (dayOfWeek === 0) {
+    return { text: 'Minggu', color: 'bg-red-300 text-black' }
+  }
+  
+  if (dayOfWeek === 6) {
+    return { text: 'Sabtu', color: 'bg-red-300 text-black' }
+  }
+  
+  if (nationalHoliday) {
+    return { text: nationalHoliday, color: 'bg-gray-400 text-black' }
+  }
+  
+  return { text: '-', color: '' }
+}
+
 // Methods
 const getMonthName = (month: number | undefined) => {
   if (!month) return ''
@@ -897,7 +1283,51 @@ const getStatusForDate = (siswa: any, day: number) => {
   // Check if this date has any records across all students
   const hasAnyRecords = dateHasRecords(day)
   
+  // Check if the date is a weekend or national holiday
+  const dateObj = new Date(filterKelas.value.tahun, filterKelas.value.bulan - 1, day)
+  const dayOfWeek = dateObj.getDay() // 0 = Sunday, 6 = Saturday
+  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6
+  const nationalHoliday = getNationalHoliday(dateStr)
+  
   if (!detail) {
+    // Check for weekend
+    if (dayOfWeek === 0) { // Minggu
+      return { 
+        text: 'Libur', 
+        color: 'bg-red-200', 
+        hasData: false, 
+        detail: null,
+        dateStr: dateStr,
+        hasAnyRecords: hasAnyRecords,
+        title: 'Hari Minggu'
+      }
+    }
+    
+    if (dayOfWeek === 6) { // Sabtu
+      return { 
+        text: 'Libur', 
+        color: 'bg-red-200', 
+        hasData: false, 
+        detail: null,
+        dateStr: dateStr,
+        hasAnyRecords: hasAnyRecords,
+        title: 'Hari Sabtu'
+      }
+    }
+    
+    // Check for national holiday
+    if (nationalHoliday) {
+      return { 
+        text: 'Libur', 
+        color: 'bg-gray-600 text-white', 
+        hasData: false, 
+        detail: null,
+        dateStr: dateStr,
+        hasAnyRecords: hasAnyRecords,
+        title: nationalHoliday
+      }
+    }
+    
     return { 
       text: '-', 
       color: '', 
@@ -941,7 +1371,50 @@ const getStatusForDateMapel = (siswa: any, dateStr: string | null) => {
   // Check if this date has any records across all students
   const hasAnyRecords = dateHasRecordsMapel(dateStr)
   
+  // Check if the date is a weekend or national holiday
+  const dateObj = new Date(dateStr)
+  const dayOfWeek = dateObj.getDay() // 0 = Sunday, 6 = Saturday
+  const nationalHoliday = getNationalHoliday(dateStr)
+  
   if (!detail) {
+    // Check for weekend
+    if (dayOfWeek === 0) { // Minggu
+      return { 
+        text: 'Libur', 
+        color: 'bg-red-200', 
+        hasData: false, 
+        detail: null,
+        dateStr: dateStr,
+        hasAnyRecords: hasAnyRecords,
+        title: 'Hari Minggu'
+      }
+    }
+    
+    if (dayOfWeek === 6) { // Sabtu
+      return { 
+        text: 'Libur', 
+        color: 'bg-red-200', 
+        hasData: false, 
+        detail: null,
+        dateStr: dateStr,
+        hasAnyRecords: hasAnyRecords,
+        title: 'Hari Sabtu'
+      }
+    }
+    
+    // Check for national holiday
+    if (nationalHoliday) {
+      return { 
+        text: 'Libur', 
+        color: 'bg-gray-600 text-white', 
+        hasData: false, 
+        detail: null,
+        dateStr: dateStr,
+        hasAnyRecords: hasAnyRecords,
+        title: nationalHoliday
+      }
+    }
+    
     return { 
       text: '-', 
       color: '', 
@@ -1346,6 +1819,9 @@ const loadRekapKelas = async () => {
 
   isLoading.value = true
   try {
+    // Load holidays for current year
+    await loadHolidays(filterKelas.value.tahun)
+    
     // Load pemetaan rombel to get all students and mapping
     await loadPemetaanRombelMapping(filterKelas.value.rombel_id, filterKelas.value.tahun_pelajaran_id)
     
@@ -1399,6 +1875,9 @@ const loadRekapMapel = async () => {
 
   isLoading.value = true
   try {
+    // Load holidays for current year
+    await loadHolidays(filterMapel.value.tahun)
+    
     // Load pemetaan rombel to get all students and mapping
     await loadPemetaanRombelMapping(filterMapel.value.rombel_id, filterMapel.value.tahun_pelajaran_id)
     
@@ -1517,6 +1996,9 @@ const nextMonth = (type: 'kelas' | 'mapel') => {
 
 onMounted(async () => {
   await Promise.all([loadRombelList(), loadTahunPelajaranList(), loadBidangStudiList()])
+  
+  // Load holidays for current year
+  await loadHolidays(currentYear)
   
   // Check for query parameters from input kehadiran redirect
   if (route.query.tab) {

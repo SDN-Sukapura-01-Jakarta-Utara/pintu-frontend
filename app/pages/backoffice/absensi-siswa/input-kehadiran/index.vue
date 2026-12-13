@@ -597,6 +597,252 @@ const currentUser = getCurrentUser()
 // Check if user is superadmin (user ID 1)
 const isSuperAdmin = computed(() => currentUser?.id === 1)
 
+// Holiday data from api.co.id
+const holidaysData = ref<Record<string, string>>({})
+const isLoadingHolidays = ref(false)
+
+// Translate holiday names from English to Indonesian
+const translateHolidayName = (englishName: string): string => {
+  const translations: Record<string, string> = {
+    // Public Holidays
+    "New Year's Day": "Tahun Baru Masehi",
+    "Chinese New Year": "Tahun Baru Imlek",
+    "Bali's Day of Silence and Hindu New Year (Nyepi)": "Hari Raya Nyepi",
+    "Day of Silence (Nyepi)": "Hari Raya Nyepi",
+    "Nyepi": "Hari Raya Nyepi",
+    "Good Friday": "Wafat Isa Al Masih",
+    "Eid al-Fitr": "Hari Raya Idul Fitri",
+    "Idul Fitri": "Hari Raya Idul Fitri",
+    "Ascension Day": "Kenaikan Isa Al Masih",
+    "Ascension Day of Jesus Christ": "Kenaikan Isa Al Masih",
+    "Labor Day": "Hari Buruh Internasional",
+    "International Labor Day": "Hari Buruh Internasional",
+    "Vesak Day": "Hari Raya Waisak",
+    "Waisak Day": "Hari Raya Waisak",
+    "Pancasila Day": "Hari Lahirnya Pancasila",
+    "Eid al-Adha": "Hari Raya Idul Adha",
+    "Idul Adha": "Hari Raya Idul Adha",
+    "Islamic New Year": "Tahun Baru Islam",
+    "Muharram": "Tahun Baru Islam",
+    "Muharram / Islamic New Year": "Tahun Baru Islam",
+    "Independence Day": "Hari Proklamasi Kemerdekaan RI",
+    "Indonesian Independence Day": "Hari Proklamasi Kemerdekaan RI",
+    "Prophet Muhammad's Birthday": "Maulid Nabi Muhammad SAW",
+    "Mawlid": "Maulid Nabi Muhammad SAW",
+    "Christmas Day": "Hari Raya Natal",
+    "Christmas": "Hari Raya Natal",
+    
+    // Joint Holidays (Cuti Bersama)
+    "Chinese New Year Joint Holiday": "Cuti Bersama Tahun Baru Imlek",
+    "Joint Holiday for Bali's Day of Silence and Hindu New Year (Nyepi)": "Cuti Bersama Hari Raya Nyepi",
+    "Idul Fitri Joint Holiday": "Cuti Bersama Idul Fitri",
+    "Joint Holiday after Ascension Day": "Cuti Bersama Kenaikan Isa Al Masih",
+    "Joint Holiday for Ascension Day of Jesus Christ": "Cuti Bersama Kenaikan Isa Al Masih",
+    "Joint Holiday for Waisak Day": "Cuti Bersama Hari Raya Waisak",
+    "Joint Holiday for Idul Adha": "Cuti Bersama Idul Adha",
+    "Christmas Eve Joint Holiday": "Cuti Bersama Natal",
+    "Boxing Day": "Cuti Bersama Natal",
+    
+    // Other variations
+    "Isra and Mi'raj": "Isra Mi'raj Nabi Muhammad SAW",
+    "Ascension of the Prophet": "Isra Mi'raj Nabi Muhammad SAW",
+  }
+  
+  // Try exact match first
+  if (translations[englishName]) {
+    return translations[englishName]
+  }
+  
+  // Try partial match for common patterns (case insensitive)
+  const lowerName = englishName.toLowerCase()
+  
+  // Ascension Day patterns
+  if (lowerName.includes('ascension') && lowerName.includes('jesus')) {
+    if (lowerName.includes('joint holiday')) {
+      return 'Cuti Bersama Kenaikan Isa Al Masih'
+    }
+    return 'Kenaikan Isa Al Masih'
+  }
+  
+  // Idul Fitri patterns
+  if (lowerName.includes('idul fitri') || lowerName.includes('eid al-fitr') || lowerName.includes('eid ul-fitr')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Idul Fitri'
+    }
+    return 'Hari Raya Idul Fitri'
+  }
+  
+  // Idul Adha patterns
+  if (lowerName.includes('idul adha') || lowerName.includes('eid al-adha') || lowerName.includes('eid ul-adha')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Idul Adha'
+    }
+    return 'Hari Raya Idul Adha'
+  }
+  
+  // Christmas patterns
+  if (lowerName.includes('christmas') || lowerName.includes('natal')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('eve') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Natal'
+    }
+    return 'Hari Raya Natal'
+  }
+  
+  // Nyepi patterns
+  if (lowerName.includes('nyepi') || lowerName.includes('silence')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Hari Raya Nyepi'
+    }
+    return 'Hari Raya Nyepi'
+  }
+  
+  // Waisak patterns
+  if (lowerName.includes('waisak') || lowerName.includes('vesak') || lowerName.includes('buddha')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Hari Raya Waisak'
+    }
+    return 'Hari Raya Waisak'
+  }
+  
+  // Chinese New Year patterns
+  if (lowerName.includes('chinese new year') || lowerName.includes('imlek')) {
+    if (lowerName.includes('joint holiday') || lowerName.includes('cuti bersama')) {
+      return 'Cuti Bersama Tahun Baru Imlek'
+    }
+    return 'Tahun Baru Imlek'
+  }
+  
+  // Independence Day patterns
+  if (lowerName.includes('independence') || lowerName.includes('kemerdekaan')) {
+    return 'Hari Proklamasi Kemerdekaan RI'
+  }
+  
+  // Islamic New Year patterns
+  if (lowerName.includes('islamic new year') || lowerName.includes('muharram') || lowerName.includes('hijriyah')) {
+    return 'Tahun Baru Islam'
+  }
+  
+  // Maulid patterns
+  if (lowerName.includes('prophet') || lowerName.includes('mawlid') || lowerName.includes('maulid')) {
+    return 'Maulid Nabi Muhammad SAW'
+  }
+  
+  // Isra Mi'raj patterns
+  if (lowerName.includes('isra') || lowerName.includes("mi'raj") || lowerName.includes('miraj')) {
+    return 'Isra Mi\'raj Nabi Muhammad SAW'
+  }
+  
+  // Pancasila patterns
+  if (lowerName.includes('pancasila')) {
+    return 'Hari Lahirnya Pancasila'
+  }
+  
+  // Labor Day patterns
+  if (lowerName.includes('labor') || lowerName.includes('buruh')) {
+    return 'Hari Buruh Internasional'
+  }
+  
+  // Good Friday patterns
+  if (lowerName.includes('good friday') || lowerName.includes('wafat')) {
+    return 'Wafat Isa Al Masih'
+  }
+  
+  // If no translation found, log it and return original name
+  console.warn(`⚠️  No translation found for: "${englishName}"`)
+  return englishName
+}
+
+// Load holidays from api.co.id
+const loadHolidays = async (year: number) => {
+  const yearKey = `${year}`
+  const hasDataForYear = Object.keys(holidaysData.value).some(key => key.startsWith(yearKey))
+  
+  if (hasDataForYear) return
+  
+  isLoadingHolidays.value = true
+  
+  try {
+    // Using api.co.id Indonesian Holidays API via server proxy to bypass CORS
+    // This includes Public Holidays, Joint Holidays (Cuti Bersama), and National Holidays
+    const response = await fetch(`/api/holidays?year=${year}`)
+    
+    const result = await response.json()
+    
+    console.log(`🔍 API Response for year ${year}:`, {
+      success: result.is_success,
+      totalItems: result.paging?.total_item,
+      dataLength: result.data?.length
+    })
+    
+    if (result.is_success && result.data && Array.isArray(result.data)) {
+      // Count by type before filtering
+      const typeCount: Record<string, number> = {}
+      result.data.forEach((item: any) => {
+        typeCount[item.type] = (typeCount[item.type] || 0) + 1
+      })
+      console.log(`📊 Holiday types in API response:`, typeCount)
+      
+      // Filter only Public Holiday, Joint Holiday, and National Holiday
+      const relevantHolidays = result.data.filter((item: any) => 
+        item.type === 'Public Holiday' || 
+        item.type === 'Joint Holiday' || 
+        item.type === 'National Holiday'
+      )
+      
+      console.log(`✂️  Filtered ${relevantHolidays.length} relevant holidays (Public + Joint + National)`)
+      
+      // Transform API response to our format and translate to Indonesian
+      relevantHolidays.forEach((holiday: any) => {
+        if (holiday.date && holiday.name) {
+          const translatedName = translateHolidayName(holiday.name)
+          holidaysData.value[holiday.date] = translatedName
+        }
+      })
+      
+      const loadedCount = Object.keys(holidaysData.value).filter(k => k.startsWith(yearKey)).length
+      const cutiBersamaCount = result.data.filter((item: any) => 
+        item.type === 'Joint Holiday' && item.date.startsWith(yearKey)
+      ).length
+      
+      console.log(`✅ Loaded ${loadedCount} holidays for ${year} from api.co.id (including ${cutiBersamaCount} joint holidays)`)
+      
+      // List all joint holidays explicitly
+      const jointHolidays = result.data.filter((item: any) => item.type === 'Joint Holiday')
+      console.log(`🎉 All Joint Holidays for ${year}:`, jointHolidays.map((h: any) => `${h.date}: ${h.name}`))
+    }
+  } catch (error) {
+    console.error(`Error loading holidays from api.co.id for year ${year}:`, error)
+  } finally {
+    isLoadingHolidays.value = false
+  }
+}
+
+// Get national holiday from loaded data
+const getNationalHoliday = (dateStr: string): string | null => {
+  return holidaysData.value[dateStr] || null
+}
+
+// Check if date is weekend or national holiday
+const isHoliday = (dateStr: string): { isHoliday: boolean, reason: string } => {
+  const dateObj = new Date(dateStr)
+  const dayOfWeek = dateObj.getDay()
+  
+  if (dayOfWeek === 0) {
+    return { isHoliday: true, reason: 'Hari Minggu' }
+  }
+  
+  if (dayOfWeek === 6) {
+    return { isHoliday: true, reason: 'Hari Sabtu' }
+  }
+  
+  const nationalHoliday = getNationalHoliday(dateStr)
+  if (nationalHoliday) {
+    return { isHoliday: true, reason: nationalHoliday }
+  }
+  
+  return { isHoliday: false, reason: '' }
+}
+
 // Determine which tabs to show based on jabatan
 const showGuruKelasTab = computed(() => {
   // Superadmin has access to all tabs
@@ -919,6 +1165,15 @@ const handleSubmit = async () => {
   showSuccessMessage.value = false
 
   try {
+    // Check if date is holiday (Sabtu, Minggu, or National Holiday)
+    const holidayCheck = isHoliday(formData.value.tanggal)
+    if (holidayCheck.isHoliday) {
+      submitError.value = `Tidak dapat input kehadiran pada ${holidayCheck.reason}. Silakan pilih tanggal lain.`
+      showErrorToast('Gagal', submitError.value)
+      isSubmitting.value = false
+      return
+    }
+
     // Set waktu_absen to current datetime
     const now = new Date()
     formData.value.waktu_absen = `${formData.value.tanggal} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:00`
@@ -1033,6 +1288,15 @@ const handleSubmitMapel = async () => {
   showSuccessMessage.value = false
 
   try {
+    // Check if date is holiday (Sabtu, Minggu, or National Holiday)
+    const holidayCheck = isHoliday(formDataMapel.value.tanggal)
+    if (holidayCheck.isHoliday) {
+      submitError.value = `Tidak dapat input kehadiran pada ${holidayCheck.reason}. Silakan pilih tanggal lain.`
+      showErrorToast('Gagal', submitError.value)
+      isSubmitting.value = false
+      return
+    }
+
     // Set waktu_absen to current datetime
     const now = new Date()
     formDataMapel.value.waktu_absen = `${formDataMapel.value.tanggal} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:00`
@@ -1111,5 +1375,10 @@ const handleSubmitMapel = async () => {
 
 onMounted(async () => {
   await Promise.all([loadRombelList(), loadTahunPelajaranList(), loadBidangStudiList()])
+  
+  // Load holidays for current year
+  const currentYear = new Date().getFullYear()
+  await loadHolidays(currentYear)
+  await loadHolidays(currentYear + 1) // Preload next year
 })
 </script>
