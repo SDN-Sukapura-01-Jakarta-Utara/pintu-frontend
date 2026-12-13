@@ -959,6 +959,13 @@ const loadHolidays = async (year: number) => {
       dataLength: result.data?.length
     })
     
+    // If api.co.id returns no data, use manual fallback
+    if (result.is_success && (!result.data || result.data.length === 0 || result.paging?.total_item === 0)) {
+      console.log(`⚠️  No data from api.co.id for year ${year}, using manual fallback for major holidays`)
+      addFallbackHolidays(year)
+      return
+    }
+    
     if (result.is_success && result.data && Array.isArray(result.data)) {
       // Count by type before filtering
       const typeCount: Record<string, number> = {}
