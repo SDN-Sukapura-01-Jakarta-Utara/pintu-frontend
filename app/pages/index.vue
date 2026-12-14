@@ -230,7 +230,7 @@
 
       <div class="relative">
         <!-- Header -->
-        <div class="text-center mb-0 reveal px-5 sm:px-8">
+        <div class="text-center mb-8 sm:mb-10 reveal px-5 sm:px-8">
           <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-yellow-100 via-red-50 to-red-100 border-2 border-red-200 mb-3 sm:mb-4 shadow-sm">
             <i class="fas fa-trophy text-yellow-600 text-lg"></i>
             <span class="text-sm font-bold bg-gradient-to-r from-yellow-600 to-red-600 bg-clip-text text-transparent">Prestasi Gemilang</span>
@@ -243,176 +243,95 @@
           </p>
         </div>
 
-        <!-- Full Width Carousel -->
-        <div v-if="prestasiData && prestasiData.length > 0" class="reveal mt-0">
-          <!-- Cards Container - Full Width -->
-          <div class="relative h-[550px] sm:h-[650px] overflow-hidden">
-            <div class="absolute inset-0 flex items-center justify-center">
-              <!-- Card Wrapper for Positioning -->
-              <div 
-                v-for="(item, index) in visiblePrestasiCards" 
-                :key="`card-${item.id || item.originalIndex}`"
-                @click="handleCardClick(item.position)"
-                class="absolute cursor-pointer will-change-transform"
-                :style="getCardStyleFullWidth(item.position)"
-              >
-                  <!-- Card Content -->
-                  <div 
-                    class="relative overflow-hidden rounded-3xl transition-all duration-700 ease-out group/card shadow-2xl"
-                    :class="[
-                      item.position === 'center' ? 'w-72 sm:w-96 md:w-[450px]' : 'w-56 sm:w-72 md:w-80',
-                      'prestasi-card-slide'
-                    ]"
-                    style="background: linear-gradient(145deg, #ffffff 0%, #fafafa 100%);"
-                  >
-                  <!-- Gradient Border Effect -->
-                  <div 
-                    class="absolute inset-0 rounded-3xl p-[3px] transition-all duration-700"
-                    :style="item.position === 'center' 
-                      ? 'background: linear-gradient(135deg, #FFD700 0%, #FF6B6B 50%, #DC143C 100%);' 
-                      : 'background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);'"
-                  >
-                    <div 
-                      class="h-full w-full rounded-3xl"
-                      style="background: linear-gradient(145deg, #ffffff 0%, #f9fafb 100%);"
-                    ></div>
+        <!-- Marquee auto-scroll (full width) -->
+        <div v-if="prestasiData && prestasiData.length > 0" ref="prestasiWrapper" class="prestasi-marquee-wrapper overflow-hidden reveal py-2" @mouseenter="pausePrestasi" @mouseleave="resumePrestasi">
+          <div ref="prestasiTrackMarquee" class="prestasi-marquee flex gap-5 sm:gap-6">
+            <div
+              v-for="(item, index) in duplicatedPrestasiData"
+              :key="`prestasi-${index}`"
+              class="group prestasi-card relative rounded-3xl overflow-hidden cursor-pointer transition-all duration-500 hover:-translate-y-3 border flex-shrink-0 w-72 sm:w-80 md:w-[22rem]"
+              :class="getPrestasiCardBorderClass(item.juara)"
+              style="background: linear-gradient(145deg, #ffffff 0%, #fafafa 100%);"
+            >
+              <!-- Gradient Border Effect -->
+              <div class="absolute inset-0 rounded-3xl p-[3px] transition-all duration-500 group-hover:p-[4px]" :style="getPrestasiCardGradient(item.juara)">
+                <div class="h-full w-full rounded-3xl" style="background: linear-gradient(145deg, #ffffff 0%, #f9fafb 100%);"></div>
+              </div>
+
+              <!-- Card Content -->
+              <div class="relative z-10">
+                <!-- Image -->
+                <div class="relative h-56 sm:h-64 overflow-hidden rounded-t-3xl">
+                  <img :src="item.foto" :alt="item.nama" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <!-- Gradient Overlay -->
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+                  
+                  <!-- Shine Effect -->
+                  <div class="absolute top-0 left-0 w-full h-full opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none" style="background: linear-gradient(135deg, transparent 0%, rgba(255,215,0,0.5) 50%, transparent 100%);"></div>
+                  
+                  <!-- Badge Juara -->
+                  <div class="absolute top-4 right-4 flex items-center gap-2 px-4 py-2.5 rounded-2xl font-bold shadow-2xl backdrop-blur-md border-2 transition-all duration-300 group-hover:scale-105" :class="getJuaraClass(item.juara)">
+                    <i class="fas fa-trophy"></i>
+                    <span class="text-sm">{{ item.juara }}</span>
                   </div>
 
-                  <!-- Card Content -->
-                  <div class="relative z-10">
-                    <!-- Image -->
-                    <div 
-                      class="relative overflow-hidden rounded-t-3xl"
-                      :class="item.position === 'center' ? 'h-72 sm:h-96' : 'h-56 sm:h-64'"
-                    >
-                      <img 
-                        :src="item.foto" 
-                        :alt="item.nama"
-                        class="w-full h-full object-cover transition-transform duration-700"
-                        :class="item.position === 'center' ? 'group-hover/card:scale-110' : ''"
-                      />
-                      <!-- Gradient Overlay -->
-                      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-                      
-                      <!-- Shine Effect on Center Card -->
-                      <div 
-                        v-if="item.position === 'center'"
-                        class="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none"
-                        style="background: linear-gradient(135deg, transparent 0%, rgba(255,215,0,0.3) 50%, transparent 100%);"
-                      ></div>
-                      
-                      <!-- Badge Juara -->
-                      <div 
-                        class="absolute top-4 right-4 flex items-center gap-2 px-4 py-2.5 rounded-2xl font-bold shadow-2xl backdrop-blur-md border-2 transition-all duration-300"
-                        :class="[
-                          getJuaraClass(item.juara),
-                          item.position === 'center' ? 'text-sm scale-100' : 'text-xs scale-90',
-                          item.position === 'center' ? 'hover:scale-105' : ''
-                        ]"
-                      >
-                        <i class="fas fa-trophy"></i>
-                        <span>{{ item.juara }}</span>
-                      </div>
-
-                      <!-- Overlay Info (Only Center) -->
-                      <div 
-                        v-if="item.position === 'center'"
-                        class="absolute bottom-0 left-0 right-0 p-6"
-                      >
-                        <div class="flex flex-wrap items-center gap-2">
-                          <span class="px-3 py-2 rounded-xl bg-gradient-to-r from-red-600/90 to-red-500/90 backdrop-blur-md text-white text-xs font-bold border border-white/40 shadow-lg">
-                            <i class="fas fa-medal mr-1.5"></i>{{ item.tingkatPrestasi || 'Tingkat Kota' }}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Content -->
-                    <div 
-                      class="p-4 sm:p-5 md:p-6 rounded-b-3xl"
-                      :class="item.position === 'center' ? '' : 'opacity-70'"
-                      style="background: linear-gradient(to bottom, #ffffff 0%, #fafafa 100%);"
-                    >
-                      <!-- Title with Icon -->
-                      <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
-                        <div 
-                          class="flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-md"
-                          :class="item.position === 'center' ? 'bg-gradient-to-br from-red-600 to-red-500 text-white shadow-red-500/30' : 'bg-gradient-to-br from-gray-200 to-gray-300 text-gray-500'"
-                        >
-                          <i class="fas fa-user-graduate text-sm sm:text-base"></i>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                          <h3 
-                            class="font-bold text-gray-900 mb-1 sm:mb-1.5 transition-colors leading-tight"
-                            :class="[
-                              item.position === 'center' ? 'text-base sm:text-lg md:text-xl line-clamp-2' : 'text-xs sm:text-sm line-clamp-1',
-                              item.position === 'center' ? 'group-hover/card:text-red-600' : ''
-                            ]"
-                          >
-                            {{ item.nama }}
-                          </h3>
-                          <p 
-                            class="text-gray-600 leading-relaxed mb-1.5 sm:mb-2"
-                            :class="item.position === 'center' ? 'text-xs sm:text-sm line-clamp-2' : 'text-[10px] sm:text-xs line-clamp-2'"
-                          >
-                            {{ item.namaPrestasi }}
-                          </p>
-                          <!-- Tanggal dan Tingkat -->
-                          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1.5 sm:mt-2">
-                            <span 
-                              class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-semibold"
-                              :class="item.position === 'center' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'"
-                            >
-                              <i class="far fa-calendar text-[8px] sm:text-[10px]"></i>
-                              <span>{{ item.tanggal }}</span>
-                            </span>
-                            <span 
-                              v-if="item.position === 'center' && item.tingkatPrestasi"
-                              class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-yellow-100 text-yellow-700 text-[10px] sm:text-xs font-semibold"
-                            >
-                              <i class="fas fa-medal text-[8px] sm:text-[10px]"></i>
-                              <span>{{ item.tingkatPrestasi }}</span>
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <!-- Divider (Only Center with Team Button) -->
-                      <div 
-                        v-if="item.position === 'center' && item.jenis === 'Tim' && item.anggotaTim && item.anggotaTim.length > 0"
-                        class="h-[2px] bg-gradient-to-r from-transparent via-red-300 to-transparent mb-4"
-                      ></div>
-                      
-                      <!-- Button Anggota Tim (Only Center) -->
-                      <button 
-                        v-if="item.position === 'center' && item.jenis === 'Tim' && item.anggotaTim && item.anggotaTim.length > 0"
-                        @click.stop="openTeamModal(item)"
-                        class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-red-600 hover:from-red-700 hover:via-red-600 hover:to-red-700 text-white text-sm font-bold transition-all duration-300 shadow-lg hover:shadow-2xl hover:scale-105 border-none cursor-pointer"
-                      >
-                        <i class="fas fa-users"></i>
-                        <span>Lihat Anggota Tim</span>
-                        <i class="fas fa-arrow-right text-xs ml-1"></i>
-                      </button>
-                    </div>
-                  </div>
+                  <!-- Tingkat Badge -->
+                  <div v-if="item.tingkatPrestasi" class="absolute bottom-4 left-4 px-4 py-2 rounded-xl bg-gradient-to-r from-red-600/90 to-red-500/90 backdrop-blur-md text-white text-xs font-bold border border-white/40 shadow-lg">
+                    <i class="fas fa-medal mr-1.5"></i>{{ item.tingkatPrestasi }}
                   </div>
                 </div>
+
+                <!-- Content -->
+                <div class="p-5 sm:p-6">
+                  <!-- Title with Icon -->
+                  <div class="flex items-start gap-3 mb-3">
+                    <div class="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center bg-gradient-to-br from-red-600 to-red-500 text-white shadow-md shadow-red-500/30 transition-all duration-300 group-hover:scale-110">
+                      <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <h3 class="font-bold text-gray-900 text-lg mb-1.5 leading-tight line-clamp-2 transition-colors group-hover:text-red-600">
+                        {{ item.nama }}
+                      </h3>
+                      <p class="text-gray-600 text-sm leading-relaxed line-clamp-2 mb-2">
+                        {{ item.namaPrestasi }}
+                      </p>
+                      <!-- Tanggal -->
+                      <div class="flex items-center gap-1.5">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-semibold">
+                          <i class="far fa-calendar text-[10px]"></i>
+                          <span>{{ item.tanggal }}</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Button Anggota Tim (Jika Tim) -->
+                  <div v-if="item.jenis === 'Tim' && item.anggotaTim && item.anggotaTim.length > 0">
+                    <div class="h-[2px] bg-gradient-to-r from-transparent via-red-300 to-transparent mb-3"></div>
+                    <button @click.stop="openTeamModal(item)" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-red-600 hover:from-red-700 hover:via-red-600 hover:to-red-700 text-white text-sm font-bold transition-all duration-300 shadow-lg hover:shadow-2xl hover:scale-105 border-none cursor-pointer">
+                      <i class="fas fa-users"></i>
+                      <span>Lihat Anggota Tim</span>
+                      <i class="fas fa-arrow-right text-xs ml-1"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
 
-          <!-- Navigation Arrows -->
-          <div class="flex justify-center items-center gap-3 sm:gap-4 mt-0 reveal">
-            <button @click="prevPrestasi" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full text-white border-none cursor-pointer flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-lg shadow-md" style="background: linear-gradient(135deg, #8B0000, #DC143C);">
-              <i class="fas fa-chevron-left text-xs sm:text-sm"></i>
-            </button>
-            <button @click="$router.push('/media-publikasi/prestasi-siswa')" class="group/btn inline-flex items-center gap-2 px-7 sm:px-9 py-3 sm:py-4 rounded-full text-white font-semibold text-sm sm:text-base border-none cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-lg hover:shadow-xl" style="background: linear-gradient(135deg, #8B0000, #DC143C);">
-              Lihat Semua Prestasi
-              <i class="fas fa-arrow-right text-sm transition-transform duration-300 group-hover/btn:translate-x-1"></i>
-            </button>
-            <button @click="nextPrestasi" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full text-white border-none cursor-pointer flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-lg shadow-md" style="background: linear-gradient(135deg, #8B0000, #DC143C);">
-              <i class="fas fa-chevron-right text-xs sm:text-sm"></i>
-            </button>
-          </div>
+        <!-- Navigation Buttons -->
+        <div class="flex justify-center items-center gap-3 sm:gap-4 mt-8 sm:mt-10 reveal">
+          <button @click="scrollPrestasi('left')" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full text-white border-none cursor-pointer flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-lg shadow-md" style="background: linear-gradient(135deg, #8B0000, #DC143C);">
+            <i class="fas fa-chevron-left text-xs sm:text-sm"></i>
+          </button>
+          <button @click="$router.push('/media-publikasi/prestasi-siswa')" class="group/btn inline-flex items-center gap-2 px-7 sm:px-9 py-3 sm:py-4 rounded-full text-white font-semibold text-sm sm:text-base border-none cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-lg hover:shadow-xl" style="background: linear-gradient(135deg, #8B0000, #DC143C);">
+            Lihat Semua Prestasi
+            <i class="fas fa-arrow-right text-sm transition-transform duration-300 group-hover/btn:translate-x-1"></i>
+          </button>
+          <button @click="scrollPrestasi('right')" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full text-white border-none cursor-pointer flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-lg shadow-md" style="background: linear-gradient(135deg, #8B0000, #DC143C);">
+            <i class="fas fa-chevron-right text-xs sm:text-sm"></i>
+          </button>
         </div>
       </div>
     </section>
@@ -1043,6 +962,24 @@ const prestasiData = computed(() => {
   ]
 })
 
+// Duplikasi data prestasi untuk marquee - minimal 10 cards visible
+const duplicatedPrestasiData = computed(() => {
+  const data = prestasiData.value
+  if (data.length === 0) return []
+  
+  // Hitung berapa kali perlu duplikasi agar minimal ada 10 cards
+  const minCards = 10
+  const timesToDuplicate = Math.ceil(minCards / data.length)
+  
+  // Duplikasi data
+  let duplicated = []
+  for (let i = 0; i < timesToDuplicate; i++) {
+    duplicated = [...duplicated, ...data]
+  }
+  
+  return duplicated
+})
+
 const visiblePrestasi = computed(() => {
   const total = prestasiData.value.length
   if (total === 0) return []
@@ -1518,6 +1455,89 @@ function prevArtikel() {
   }
 }
 
+/* ── PRESTASI MARQUEE SCROLL ── */
+const prestasiWrapper = ref(null)
+const prestasiTrackMarquee = ref(null)
+let prestasiAnim = null
+let prestasiPos = 0
+let prestasiPaused = false
+
+function startPrestasiScroll() {
+  // Inisialisasi posisi awal ke setengah width (negatif)
+  if (prestasiTrackMarquee.value && prestasiPos === 0) {
+    const halfWidth = prestasiTrackMarquee.value.scrollWidth / 2
+    prestasiPos = -halfWidth
+  }
+  
+  function step() {
+    if (!prestasiPaused && prestasiTrackMarquee.value) {
+      // INCREMENT = bergerak ke kanan (dari kiri ke kanan)
+      prestasiPos += 0.6
+      
+      // Reset saat mencapai 0 (sudah scroll setengah konten)
+      if (prestasiPos >= 0) {
+        const halfWidth = prestasiTrackMarquee.value.scrollWidth / 2
+        prestasiPos = -halfWidth
+      }
+      
+      prestasiTrackMarquee.value.style.transform = `translateX(${prestasiPos}px)`
+    }
+    prestasiAnim = requestAnimationFrame(step)
+  }
+  prestasiAnim = requestAnimationFrame(step)
+}
+
+function pausePrestasi() { prestasiPaused = true }
+function resumePrestasi() { prestasiPaused = false }
+
+function scrollPrestasi(dir) {
+  if (!prestasiTrackMarquee.value) return
+  prestasiPaused = true
+  const cardWidth = window.innerWidth >= 768 ? 376 : window.innerWidth >= 640 ? 344 : 312
+  const halfWidth = prestasiTrackMarquee.value.scrollWidth / 2
+  
+  // Right button = lebih ke kanan (lebih positive/increment)
+  // Left button = lebih ke kiri (lebih negative/decrement)
+  const target = dir === 'right' ? prestasiPos + cardWidth : prestasiPos - cardWidth
+
+  prestasiTrackMarquee.value.style.transition = 'transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1)'
+
+  // Reset logic untuk infinite loop
+  if (target >= 0) {
+    prestasiPos = target - halfWidth
+    prestasiTrackMarquee.value.style.transition = 'none'
+    prestasiTrackMarquee.value.style.transform = `translateX(${prestasiPos}px)`
+  } else if (target < -halfWidth) {
+    prestasiPos = target + halfWidth
+    prestasiTrackMarquee.value.style.transition = 'none'
+    prestasiTrackMarquee.value.style.transform = `translateX(${prestasiPos}px)`
+  } else {
+    prestasiPos = target
+    prestasiTrackMarquee.value.style.transform = `translateX(${prestasiPos}px)`
+  }
+
+  setTimeout(() => {
+    if (prestasiTrackMarquee.value) prestasiTrackMarquee.value.style.transition = 'none'
+    prestasiPaused = false
+  }, 650)
+}
+
+function getPrestasiCardBorderClass(juara) {
+  const j = juara?.toLowerCase() || ''
+  if (j.includes('1') || j.includes('pertama')) return 'border-yellow-400 hover:border-yellow-500'
+  if (j.includes('2') || j.includes('kedua')) return 'border-gray-400 hover:border-gray-500'
+  if (j.includes('3') || j.includes('ketiga')) return 'border-amber-500 hover:border-amber-600'
+  return 'border-blue-400 hover:border-blue-500'
+}
+
+function getPrestasiCardGradient(juara) {
+  const j = juara?.toLowerCase() || ''
+  if (j.includes('1') || j.includes('pertama')) return 'background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);'
+  if (j.includes('2') || j.includes('kedua')) return 'background: linear-gradient(135deg, #C0C0C0 0%, #808080 100%);'
+  if (j.includes('3') || j.includes('ketiga')) return 'background: linear-gradient(135deg, #CD7F32 0%, #8B4513 100%);'
+  return 'background: linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%);'
+}
+
 /* ── GALERI SCROLL ── */
 let galeriAnim = null
 let galeriPos = 0
@@ -1802,6 +1822,7 @@ onMounted(async () => {
   }
   
   startSlideshow()
+  startPrestasiScroll()
   startGaleriScroll()
   setupStatsObserver()
   setTimeout(setupReveal, 100)
@@ -1811,6 +1832,7 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', handleResize)
   if (slideInterval) clearInterval(slideInterval)
+  if (prestasiAnim) cancelAnimationFrame(prestasiAnim)
   if (galeriAnim) cancelAnimationFrame(galeriAnim)
 })
 </script>
@@ -1918,6 +1940,24 @@ onUnmounted(() => {
 }
 .artikel-slide-in {
   animation: artikelSlideIn 0.4s ease-out;
+}
+
+/* ── PRESTASI MARQUEE ── */
+.prestasi-marquee-wrapper {
+  position: relative;
+}
+
+.prestasi-marquee {
+  will-change: transform;
+  transition: none;
+}
+
+.prestasi-card {
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.prestasi-card:hover {
+  transform: translateY(-12px) scale(1.02);
 }
 
 /* ── GALERI MARQUEE ── */
