@@ -282,22 +282,22 @@
                 </div>
 
                 <!-- Content -->
-                <div :class="item.jenis === 'Tim' ? 'p-5 sm:p-6' : 'p-4 sm:p-5'">
+                <div :class="item.jenis === 'Tim' ? 'p-4 sm:p-4' : 'p-3 sm:p-4'">
                   <!-- Title with Icon -->
-                  <div :class="item.jenis === 'Tim' ? 'flex items-start gap-3 mb-3' : 'flex items-start gap-2.5 mb-2.5'">
-                    <div :class="item.jenis === 'Tim' ? 'flex-shrink-0 w-11 h-11 rounded-xl' : 'flex-shrink-0 w-10 h-10 rounded-xl'" class="flex items-center justify-center bg-gradient-to-br from-red-600 to-red-500 text-white shadow-md shadow-red-500/30 transition-all duration-300 group-hover:scale-110">
-                      <i class="fas fa-user-graduate" :class="item.jenis === 'Tim' ? 'text-base' : 'text-sm'"></i>
+                  <div :class="item.jenis === 'Tim' ? 'flex items-start gap-2.5 mb-2.5' : 'flex items-start gap-2 mb-2'">
+                    <div :class="item.jenis === 'Tim' ? 'flex-shrink-0 w-10 h-10 rounded-xl' : 'flex-shrink-0 w-9 h-9 rounded-lg'" class="flex items-center justify-center bg-gradient-to-br from-red-600 to-red-500 text-white shadow-md shadow-red-500/30 transition-all duration-300 group-hover:scale-110">
+                      <i class="fas fa-user-graduate" :class="item.jenis === 'Tim' ? 'text-sm' : 'text-xs'"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                      <h3 :class="item.jenis === 'Tim' ? 'text-lg mb-1.5' : 'text-base mb-1'" class="font-bold text-gray-900 leading-tight line-clamp-2 transition-colors group-hover:text-red-600">
+                      <h3 :class="item.jenis === 'Tim' ? 'text-base mb-1' : 'text-sm mb-1'" class="font-bold text-gray-900 leading-tight line-clamp-2 transition-colors group-hover:text-red-600">
                         {{ item.nama }}
                       </h3>
-                      <p :class="item.jenis === 'Tim' ? 'text-sm mb-2' : 'text-sm mb-1.5'" class="text-gray-600 leading-relaxed line-clamp-2">
+                      <p :class="item.jenis === 'Tim' ? 'text-sm mb-1.5' : 'text-xs mb-1.5'" class="text-gray-600 leading-relaxed line-clamp-2">
                         {{ item.namaPrestasi }}
                       </p>
                       <!-- Tanggal -->
                       <div class="flex items-center gap-1.5">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-semibold">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-red-100 text-red-700 text-xs font-semibold">
                           <i class="far fa-calendar text-[10px]"></i>
                           <span>{{ item.tanggal }}</span>
                         </span>
@@ -307,12 +307,13 @@
                   
                   <!-- Button Anggota Tim (Jika Tim) -->
                   <div v-if="item.jenis === 'Tim' && item.anggotaTim && item.anggotaTim.length > 0">
-                    <div class="h-[2px] bg-gradient-to-r from-transparent via-red-300 to-transparent mb-3"></div>
-                    <button @click.stop="openTeamModal(item)" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-red-600 hover:from-red-700 hover:via-red-600 hover:to-red-700 text-white text-sm font-bold transition-all duration-300 shadow-lg hover:shadow-2xl hover:scale-105 border-none cursor-pointer">
-                      <i class="fas fa-users"></i>
-                      <span>Lihat Anggota Tim</span>
-                      <i class="fas fa-arrow-right text-xs ml-1"></i>
-                    </button>
+                    <div class="h-[1px] bg-gradient-to-r from-transparent via-gray-300 to-transparent my-2.5"></div>
+                    <div class="flex justify-end">
+                      <button @click.stop="openTeamModal(item)" class="group/link inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700 transition-colors duration-200 border-none cursor-pointer bg-transparent p-0">
+                        <span class="underline">Lihat Anggota Tim</span>
+                        <i class="fas fa-arrow-right text-[10px] transition-transform duration-200 group-hover/link:translate-x-0.5"></i>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
