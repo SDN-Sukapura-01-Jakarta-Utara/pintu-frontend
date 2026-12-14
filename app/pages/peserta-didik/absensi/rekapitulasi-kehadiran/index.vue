@@ -221,21 +221,26 @@
                     <tbody class="divide-y divide-gray-200">
                       <tr v-for="(absensi, index) in rekapData.detail_absensi" :key="index" :class="[
                         'transition-colors',
-                        isWeekend(absensi.tanggal) ? 'bg-red-50' : 'hover:bg-gray-50'
+                        isWeekendOrHoliday(absensi.tanggal).isHoliday ? (isWeekendOrHoliday(absensi.tanggal).reason === 'Sabtu' || isWeekendOrHoliday(absensi.tanggal).reason === 'Minggu' ? 'bg-red-50' : 'bg-gray-300') : 'hover:bg-gray-50'
                       ]">
                         <!-- Kolom Hari -->
-                        <td class="px-4 py-3 text-sm font-semibold text-gray-900 whitespace-nowrap border-r border-gray-200">
+                        <td class="px-4 py-3 text-sm font-semibold whitespace-nowrap border-r border-gray-200" :class="isWeekendOrHoliday(absensi.tanggal).isHoliday && isWeekendOrHoliday(absensi.tanggal).reason !== 'Sabtu' && isWeekendOrHoliday(absensi.tanggal).reason !== 'Minggu' ? 'text-gray-900' : 'text-gray-900'">
                           {{ getHari(absensi.tanggal) }}
                         </td>
                         <!-- Kolom Tanggal -->
-                        <td class="px-4 py-3 text-sm font-semibold text-gray-900 whitespace-nowrap border-r border-gray-200">
+                        <td class="px-4 py-3 text-sm font-semibold whitespace-nowrap border-r border-gray-200" :class="isWeekendOrHoliday(absensi.tanggal).isHoliday && isWeekendOrHoliday(absensi.tanggal).reason !== 'Sabtu' && isWeekendOrHoliday(absensi.tanggal).reason !== 'Minggu' ? 'text-gray-900' : 'text-gray-900'">
                           {{ formatTanggalOnly(absensi.tanggal) }}
                         </td>
                         
-                        <!-- Jika weekend, tampilkan LIBUR -->
-                        <template v-if="isWeekend(absensi.tanggal)">
+                        <!-- Jika weekend atau holiday, tampilkan LIBUR -->
+                        <template v-if="isWeekendOrHoliday(absensi.tanggal).isHoliday">
                           <td colspan="7" class="px-4 py-4 text-center">
-                            <span class="text-gray-500 italic text-sm">Libur</span>
+                            <span v-if="isWeekendOrHoliday(absensi.tanggal).reason === 'Sabtu' || isWeekendOrHoliday(absensi.tanggal).reason === 'Minggu'" class="text-gray-500 italic text-sm font-bold">
+                              {{ isWeekendOrHoliday(absensi.tanggal).reason }}
+                            </span>
+                            <span v-else class="italic text-sm font-semibold text-gray-500">
+                              Libur {{ isWeekendOrHoliday(absensi.tanggal).reason }}
+                            </span>
                           </td>
                         </template>
                         
@@ -353,6 +358,10 @@ const currentMonth = today.getMonth() + 1 // 1-12
 const currentYear = today.getFullYear()
 const defaultSemester = currentMonth >= 7 && currentMonth <= 12 ? 1 : 2
 
+// Holiday data
+const holidaysData = ref<Record<string, string>>({})
+const isLoadingHolidays = ref(false)
+
 const filters = ref({
   tahun_pelajaran_id: 0,
   semester: defaultSemester,
@@ -363,7 +372,108 @@ const filters = ref({
   peserta_didik_rombel_id: 0
 })
 
-onMounted(() => { initializeData() })
+// Translate holiday names from English to Indonesian
+const translateHolidayName = (englishName: string): string => {
+  const translations: Record<string, string> = {
+    "New Year's Day": "Tahun Baru Masehi",
+    "Chinese New Year": "Tahun Baru Imlek",
+    "Nyepi": "Hari Raya Nyepi",
+    "Good Friday": "Wafat Isa Al Masih",
+    "Eid al-Fitr": "Hari Raya Idul Fitri",
+    "Ascension Day": "Kenaikan Isa Al Masih",
+    "Ascension Day of Jesus Christ": "Kenaikan Isa Al Masih",
+    "Labor Day": "Hari Buruh Internasional",
+    "Vesak Day": "Hari Raya Waisak",
+    "Pancasila Day": "Hari Lahirnya Pancasila",
+    "Eid al-Adha": "Hari Raya Idul Adha",
+    "Islamic New Year": "Tahun Baru Islam",
+    "Independence Day": "Hari Proklamasi Kemerdekaan RI",
+    "Prophet Muhammad's Birthday": "Maulid Nabi Muhammad SAW",
+    "Christmas Day": "Hari Raya Natal",
+    "Chinese New Year Joint Holiday": "Cuti Bersama Tahun Baru Imlek",
+    "Idul Fitri Joint Holiday": "Cuti Bersama Idul Fitri",
+    "Joint Holiday after Ascension Day": "Cuti Bersama Kenaikan Isa Al Masih",
+    "Joint Holiday for Waisak Day": "Cuti Bersama Hari Raya Waisak",
+    "Joint Holiday for Idul Adha": "Cuti Bersama Idul Adha",
+    "Christmas Eve Joint Holiday": "Cuti Bersama Natal",
+    "Boxing Day": "Cuti Bersama Natal",
+  }
+  
+  if (translations[englishName]) return translations[englishName]
+  
+  const lowerName = englishName.toLowerCase()
+  if (lowerName.includes('ascension') && lowerName.includes('jesus')) {
+    return lowerName.includes('joint') ? 'Cuti Bersama Kenaikan Isa Al Masih' : 'Kenaikan Isa Al Masih'
+  }
+  if (lowerName.includes('idul fitri') || lowerName.includes('eid al-fitr')) {
+    return lowerName.includes('joint') ? 'Cuti Bersama Idul Fitri' : 'Hari Raya Idul Fitri'
+  }
+  if (lowerName.includes('christmas')) {
+    return lowerName.includes('joint') || lowerName.includes('eve') ? 'Cuti Bersama Natal' : 'Hari Raya Natal'
+  }
+  if (lowerName.includes('independence')) return 'Hari Proklamasi Kemerdekaan RI'
+  
+  return englishName
+}
+
+// Load holidays from API
+const loadHolidays = async (year: number) => {
+  const yearKey = `${year}`
+  const hasDataForYear = Object.keys(holidaysData.value).some(key => key.startsWith(yearKey))
+  if (hasDataForYear) return
+  
+  isLoadingHolidays.value = true
+  try {
+    const response = await fetch(`/api/holidays?year=${year}`)
+    const result = await response.json()
+    
+    if (result.is_success && (!result.data || result.data.length === 0 || result.paging?.total_item === 0)) {
+      return // No data for this year
+    }
+    
+    if (result.is_success && result.data && Array.isArray(result.data)) {
+      const relevantHolidays = result.data.filter((item: any) => 
+        item.type === 'Public Holiday' || item.type === 'Joint Holiday' || item.type === 'National Holiday'
+      )
+      
+      relevantHolidays.forEach((holiday: any) => {
+        if (holiday.date && holiday.name) {
+          const translatedName = translateHolidayName(holiday.name)
+          holidaysData.value[holiday.date] = translatedName
+        }
+      })
+    }
+  } catch (error) {
+    console.error(`Error loading holidays:`, error)
+  } finally {
+    isLoadingHolidays.value = false
+  }
+}
+
+// Get holiday name for a date
+const getNationalHoliday = (dateStr: string): string | null => {
+  return holidaysData.value[dateStr] || null
+}
+
+// Check if date is weekend or holiday
+const isWeekendOrHoliday = (dateStr: string): { isHoliday: boolean, reason: string } => {
+  const date = new Date(dateStr)
+  const dayOfWeek = date.getDay()
+  
+  if (dayOfWeek === 0) return { isHoliday: true, reason: 'Minggu' }
+  if (dayOfWeek === 6) return { isHoliday: true, reason: 'Sabtu' }
+  
+  const holiday = getNationalHoliday(dateStr)
+  if (holiday) return { isHoliday: true, reason: holiday }
+  
+  return { isHoliday: false, reason: '' }
+}
+
+onMounted(() => { 
+  initializeData()
+  // Load holidays for current year
+  loadHolidays(currentYear)
+})
 
 const initializeData = () => {
   const studentData = localStorage.getItem('student_user')
@@ -413,6 +523,9 @@ const initializeData = () => {
 
 const loadRekapData = async () => {
   if (!filters.value.tahun_pelajaran_id || !filters.value.rombel_id || !filters.value.peserta_didik_rombel_id) return
+  
+  // Load holidays for selected year
+  await loadHolidays(filters.value.tahun)
   
   isLoading.value = true
   rekapData.value = null

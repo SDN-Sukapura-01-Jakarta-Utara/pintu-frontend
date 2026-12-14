@@ -523,12 +523,12 @@ const formError = ref('')
 // Computed
 const filteredPesertaDidik = computed(() => {
     const search = pesertaDidikSearch.value.toLowerCase()
-    if (!search) return pesertaDidikList.value.slice(0, 20)
+    if (!search) return pesertaDidikList.value.slice(0, 1000)
     return pesertaDidikList.value.filter(pd =>
         pd.peserta_didik.nama.toLowerCase().includes(search) ||
         pd.peserta_didik.nis.toLowerCase().includes(search) ||
         (pd.rombel?.name || '').toLowerCase().includes(search)
-    ).slice(0, 20)
+    ).slice(0, 1000)
 })
 
 const filteredAnggotaPesertaDidik = computed(() => {
@@ -542,7 +542,7 @@ const filteredAnggotaPesertaDidik = computed(() => {
             (pd.rombel?.name || '').toLowerCase().includes(search)
         )
     }
-    return list.slice(0, 20)
+    return list.slice(0, 1000)
 })
 
 // Methods
@@ -594,7 +594,7 @@ const loadPesertaDidik = async () => {
                 status: 'active' 
             },
             1,
-            50
+            1000
         )
         pesertaDidikList.value = response.data || []
     } catch (err) {
