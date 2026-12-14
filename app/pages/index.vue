@@ -282,17 +282,17 @@
                 </div>
 
                 <!-- Content -->
-                <div class="p-5 sm:p-6">
+                <div :class="item.jenis === 'Tim' ? 'p-5 sm:p-6' : 'p-4 sm:p-5'">
                   <!-- Title with Icon -->
-                  <div class="flex items-start gap-3 mb-3">
-                    <div class="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center bg-gradient-to-br from-red-600 to-red-500 text-white shadow-md shadow-red-500/30 transition-all duration-300 group-hover:scale-110">
-                      <i class="fas fa-user-graduate"></i>
+                  <div :class="item.jenis === 'Tim' ? 'flex items-start gap-3 mb-3' : 'flex items-start gap-2.5 mb-2.5'">
+                    <div :class="item.jenis === 'Tim' ? 'flex-shrink-0 w-11 h-11 rounded-xl' : 'flex-shrink-0 w-10 h-10 rounded-xl'" class="flex items-center justify-center bg-gradient-to-br from-red-600 to-red-500 text-white shadow-md shadow-red-500/30 transition-all duration-300 group-hover:scale-110">
+                      <i class="fas fa-user-graduate" :class="item.jenis === 'Tim' ? 'text-base' : 'text-sm'"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                      <h3 class="font-bold text-gray-900 text-lg mb-1.5 leading-tight line-clamp-2 transition-colors group-hover:text-red-600">
+                      <h3 :class="item.jenis === 'Tim' ? 'text-lg mb-1.5' : 'text-base mb-1'" class="font-bold text-gray-900 leading-tight line-clamp-2 transition-colors group-hover:text-red-600">
                         {{ item.nama }}
                       </h3>
-                      <p class="text-gray-600 text-sm leading-relaxed line-clamp-2 mb-2">
+                      <p :class="item.jenis === 'Tim' ? 'text-sm mb-2' : 'text-sm mb-1.5'" class="text-gray-600 leading-relaxed line-clamp-2">
                         {{ item.namaPrestasi }}
                       </p>
                       <!-- Tanggal -->
